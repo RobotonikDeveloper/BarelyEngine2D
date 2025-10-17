@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Gtk;
 
 var app = Application.New("com.robodev.engine", Gio.ApplicationFlags.FlagsNone);
@@ -9,13 +9,16 @@ app.OnActivate += (sender, args) =>
     Window window = new Window();
     window.Title = "BarelyEngine2D";
 
+    var drawingArea = new DrawingArea();
+    window.SetChild(drawingArea);
+
     window.DefaultHeight = 200;
     window.DefaultWidth = 250;
 
     window.Application = (Application)sender;
 
     window.Show();
-    game.ShowObjectsList();
+    game.SpawnSquare(0,0,1,1);
 };
 
 return app.RunWithSynchronizationContext(null);
@@ -24,14 +27,6 @@ public class Game
     DebugSystem debug = new DebugSystem();
     GameObject workspace = new GameObject();
     List<GameObject> gameObjects = new List<GameObject>();
-    //internal void CreateNewPart()
-    //{
-    //    PhysicalGameObject part = new PhysicalGameObject();
-    //    part.name = "Part";
-    //    gameObjects.Add(part);
-    //    if (part.GetParent() == null)
-    //    Console.WriteLine("object " + part.name + " is created");
-    //}
     internal void ShowObjectsList()
     {
         foreach (GameObject obj in gameObjects)
@@ -39,47 +34,66 @@ public class Game
             Console.WriteLine(obj.name);
         }
     }
+    public void SpawnSquare(double x, double y, double width, double height)
+    {
+        var square = new Square
+        {
+            name = "FunnySquare",
+            transform = new Transform { position = new Vector { x = x, y = y } },
+            width = width,
+            height = height
+        };
+        gameObjects.Add(square);
+        ShowObjectsList();
+    }
+    public void Render()
+    {
+        foreach (var obj in gameObjects)
+        {
+            obj.Render();
+        }
+    }
 }
 class Vector
 {
-    int x, y;
+    public double x, y;
 }
 class Transform
 {
-    Vector position;
-    int rotation;
+    public Vector position = new Vector();
+    public int rotation;
 }
 class GameObject
 {
-    internal string name;
-    GameObject parent;
-    internal GameObject GetParent()
+    public string name = "GameObject";
+    public GameObject parent;
+
+    public GameObject GetParent() => parent;
+    public void SetParent(GameObject obj)
     {
-        return parent;
-    }
-    internal void SetParent(GameObject obj)
-    {
-        if (obj == null)
-        {
-            return;
-        }
         parent = obj;
     }
+    public virtual void Render() { }
 }
 class PhysicalGameObject : GameObject
 {
-    Transform transform;
+    public Transform transform = new Transform();
+}
+class Square : PhysicalGameObject
+{
+    public double width;
+    public double height;
 }
 class Sound : GameObject
 {
     bool isPlaying = false;
 
-    void Play()
+    public void Play()
     {
         Console.WriteLine("Sound is playing");
         isPlaying = true;
     }
-    void Stop()
+    public void Stop()
     {
         Console.WriteLine("Sound is stopped");
         isPlaying = false;
@@ -87,15 +101,15 @@ class Sound : GameObject
 }
 class Script : GameObject
 {
-    string code;
+    public string code = "print('Hello World!')";
 }
 class Decal : GameObject
 {
-    Texture texture;
+    public Texture texture;
 }
 class Texture
 {
-    string path;
+    public string path = "";
 }
 class DebugSystem
 {
